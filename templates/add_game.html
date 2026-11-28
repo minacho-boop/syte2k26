@@ -27,7 +27,17 @@
         <label>Ссылка на скачивание:</label>
         <input type="text" name="download_url">
 
-        <!-- Выбор жанров -->
+        <!-- ВОТ ЭТО ДОБАВИЛИ -->
+        <label>Ссылка на донат:</label>
+        <input type="text" name="donate_url">
+
+        <label>Имя файла обложки (из static/uploads):</label>
+        <input type="text" name="image_file">
+        
+        <label>Интересные факты:</label>
+        <textarea name="interesting_facts" rows="3"></textarea>
+        <!-- КОНЕЦ ДОБАВЛЕНИЯ -->
+
         <label>Жанры (можно выбрать несколько):</label>
         <div class="checkbox-group">
             {% for genre in all_genres %}
@@ -37,7 +47,6 @@
             {% endfor %}
         </div>
 
-        <!-- Выбор авторов -->
         <label>Авторы (можно выбрать несколько):</label>
         <div class="checkbox-group">
             {% for author in all_authors %}

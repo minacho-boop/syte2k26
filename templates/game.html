@@ -3,6 +3,9 @@
 <head><title>{{ game.title }}</title></head>
 <body>
   <h1>{{ game.title }}</h1>
+  {% if current_user.is_authenticated and current_user.role in ['admin', 'editor'] %}
+    <p><a href="{{ url_for('edit_game', game_id=game.id) }}" style="color: orange; font-weight: bold;">✎ Редактировать игру</a></p>
+  {% endif %}
   <p><strong>Статус:</strong> {{ 'Завершена' if game.status == 'completed' else 'В разработке' }}</p>
   <p><strong>Жанры:</strong>
     {% for genre in game.genres %}{{ genre.name }}{% if not loop.last %}, {% endif %}{% endfor %}

@@ -179,17 +179,6 @@ def quiz(game_id, step):
     current_question = questions[step - 1]
     return render_template('quiz.html', game=game, question=current_question, step=step, total=total_questions)
 
-        # --- НАЧАЛО ЗАМЕНЫ ---
-        max_score = max(scores.values())
-        winners = [char_id for char_id, score in scores.items() if score == max_score]
-        winner_id = random.choice(winners)
-        winner = Character.query.get(winner_id)
-        # --- КОНЕЦ ЗАМЕНЫ ---
-
-        return render_template('quiz_result.html', game=game, character=winner, scores=scores)
-        
-    return render_template('quiz.html', game=game)
-
 # ---------- Аутентификация ----------
 @app.route('/register', methods=['GET', 'POST'])
 def register():

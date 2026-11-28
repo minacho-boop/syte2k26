@@ -309,5 +309,22 @@ def admin_users():
     users = User.query.all()
     return render_template('admin_users.html', users=users)
 
+@app.route('/admin/dashboard')
+@login_required
+@role_required('admin')
+def admin_dashboard():
+    pending_games = Game.query.filter_by(is_approved=False).all()
+    return render_template('admin_dashboard.html', pending_games=pending_games)
+
+@app.route('/admin/approve_game/<int:game_id>')
+@login_required
+@role_required('admin')
+def approve_game(game_id):
+    game = Game.query.get_or_404(game_id)
+    game.is_approved = True
+    db.session.commit()
+    flash(f'Игра "{game.title}" одобрена и опубликована!')
+    return redirect(url_for('admin_dashboard'))
+    
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)

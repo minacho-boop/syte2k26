@@ -5,6 +5,15 @@
     <h1>Панель Администратора</h1>
     <p><a href="{{ url_for('index') }}">← На главную</a></p>
 
+    <div style="margin-bottom: 20px; padding: 10px; background: #f4f4f4; border-radius: 5px;">
+        <h3>Быстрые действия:</h3>
+        <ul>
+            <li><a href="{{ url_for('add_game') }}">➕ Добавить новую игру</a></li>
+            <li><a href="{{ url_for('add_genre') }}">➕ Добавить новый жанр</a></li>
+            <li><a href="{{ url_for('add_author') }}">➕ Добавить нового автора</a></li>
+        </ul>
+    </div>
+
     <h2>Игры, ожидающие проверки:</h2>
     {% if pending_games %}
         <ul>

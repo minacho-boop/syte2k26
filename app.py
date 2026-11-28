@@ -178,11 +178,7 @@ def quiz(game_id, step):
     # Если это GET-запрос — показываем текущий вопрос (индексация с 0)
     current_question = questions[step - 1]
     return render_template('quiz.html', game=game, question=current_question, step=step, total=total_questions)
-        
-        if not scores:
-            flash('Вы не ответили ни на один вопрос.')
-            return redirect(url_for('quiz', game_id=game.id))
-        
+
         # --- НАЧАЛО ЗАМЕНЫ ---
         max_score = max(scores.values())
         winners = [char_id for char_id, score in scores.items() if score == max_score]

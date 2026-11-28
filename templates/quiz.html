@@ -1,21 +1,41 @@
 <!DOCTYPE html>
 <html>
-<head><title>Тест: {{ game.title }}</title></head>
+<head>
+    <title>Тест: {{ game.title }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding-top: 30px; background-color: #f4f4f9; }
+        .quiz-box { background: white; max-width: 600px; margin: 0 auto; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .question-image { max-width: 100%; max-height: 300px; border-radius: 10px; margin-bottom: 20px; object-fit: cover; }
+        .option-label { display: block; background: #e9ecef; padding: 15px; margin: 10px 0; border-radius: 8px; cursor: pointer; transition: 0.2s; text-align: left; }
+        .option-label:hover { background: #dde0e3; }
+        input[type="radio"] { margin-right: 10px; }
+        button { background: #28a745; color: white; border: none; padding: 12px 25px; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 20px; }
+        button:hover { background: #218838; }
+    </style>
+</head>
 <body>
-  <h1>Тест: какой ты персонаж из «{{ game.title }}»?</h1>
-  <form method="post">
-    {% for question in game.questions %}
-      <fieldset>
-        <legend>{{ question.text }}</legend>
-        {% for option in question.options %}
-          <label>
-            <input type="radio" name="q{{ question.id }}" value="{{ option.id }}" required>
-            {{ option.text }}
-          </label><br>
-        {% endfor %}
-      </fieldset>
-    {% endfor %}
-    <button type="submit">Узнать результат</button>
-  </form>
+    <div class="quiz-box">
+        <h3>Вопрос {{ step }} из {{ total }}</h3>
+        
+        <!-- Вывод картинки вопроса, если она есть -->
+        {% if question.image_file %}
+            <img class="question-image" src="{{ url_for('static', filename='uploads/' + question.image_file) }}" alt="Иллюстрация к вопросу">
+        {% endif %}
+
+        <h2>{{ question.text }}</h2>
+        
+        <form method="post">
+            {% for option in question.options %}
+                <label class="option-label">
+                    <input type="radio" name="option_id" value="{{ option.id }}" required>
+                    {{ option.text }}
+                </label>
+            {% endfor %}
+            
+            <button type="submit">
+                {% if step == total %}Узнать результат{% else %}Далее →{% endif %}
+            </button>
+        </form>
+    </div>
 </body>
 </html>

@@ -66,30 +66,28 @@ def seed_data():
         opt1 = AnswerOption(question_id=q1.id, text='Мыслю логически, пытаюсь найти практическое решение проблемы.', character_id=char3.id)
         opt2 = AnswerOption(question_id=q1.id, text='Ищу обходные пути, часто нахожу решение самым неожиданным  и нестандартным способом.', character_id=char1.id)
         opt3 = AnswerOption(question_id=q1.id, text='Надеюсь, что всё решится само собой.', character_id=char2.id)
-        db.session.add_all([opt1, opt2])
+        db.session.add_all([opt1, opt2, opt3])
         db.session.commit()
 
         q2 = Question(game_id=game1.id, text='Как вы проводите свободное время?')
-        db.session.add(q1)
+        db.session.add(q2)
         db.session.commit()
 
-        opt1 = AnswerOption(question_id=q1.id, text='Читаю книги, играю в шахматы и пью чай.', character_id=char3.id)
-        opt2 = AnswerOption(question_id=q1.id, text='Провожу время с друзьями', character_id=char1.id)
-        opt3 = AnswerOption(question_id=q1.id, text='Наслаждаюсь вкусной едой', character_id=char2.id)
-        db.session.add_all([opt1, opt2])
+        opt4 = AnswerOption(question_id=q2.id, text='Читаю книги, играю в шахматы и пью чай.', character_id=char3.id)
+        opt5 = AnswerOption(question_id=q2.id, text='Провожу время с друзьями', character_id=char1.id)
+        opt6 = AnswerOption(question_id=q2.id, text='Наслаждаюсь вкусной едой', character_id=char2.id)
+        db.session.add_all([opt4, opt5, opt6])
         db.session.commit()
 
-           q2 = Question(game_id=game1.id, text='Выберите понравившуюся цитату.')
-        db.session.add(q1)
+        q3 = Question(game_id=game1.id, text='Выберите понравившуюся цитату.')
+        db.session.add(q3)
         db.session.commit()
 
-        opt1 = AnswerOption(question_id=q1.id, text='Да, можно пользоваться любыми грязными методами, можно идти на любые меры, но... Правда неизбежно восторжествует. В своей борьбе мы должны пользоваться только тем, что имеем в своём распоряжении.', character_id=char3.id)
-        opt2 = AnswerOption(question_id=q1.id, text='Доверять людям и полагаться на них — это единственный способ добиться истины.', character_id=char1.id)
-        opt3 = AnswerOption(question_id=q1.id, text='Тебе нужно перестать судить обо всем, основываясь на узколобых культурных предположениях!', character_id=char2.id)
-        opt4 = AnswerOption(question_id=q1.id, text=' Я надеялся придумать вопрос, пока протестовал, Ваша честь... Не вышло', character_id=char1.id)
-
-        
-        db.session.add_all([opt1, opt2])
+        opt7 = AnswerOption(question_id=q1.id, text='Да, можно пользоваться любыми грязными методами, можно идти на любые меры, но... Правда неизбежно восторжествует. В своей борьбе мы должны пользоваться только тем, что имеем в своём распоряжении.', character_id=char3.id)
+        opt8 = AnswerOption(question_id=q1.id, text='Доверять людям и полагаться на них — это единственный способ добиться истины.', character_id=char1.id)
+        opt9 = AnswerOption(question_id=q1.id, text='Тебе нужно перестать судить обо всем, основываясь на узколобых культурных предположениях!', character_id=char2.id)
+        opt10 = AnswerOption(question_id=q1.id, text='Я надеялся придумать вопрос, пока протестовал, Ваша честь... Не вышло', character_id=char1.id)
+        db.session.add_all([opt7, opt8, opt9, opt10])
         db.session.commit()
 
         print("База данных успешно заполнена!")

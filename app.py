@@ -5,6 +5,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
 from collections import defaultdict
 import random
+from flask import Flask, render_template, request, redirect, url_for, flash, abort, session
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'dev-secret-key-change-in-production'
@@ -124,17 +125,59 @@ def game_detail(game_id):
         ).limit(4).all()
     return render_template('game.html', game=game, similar=similar)
 
-@app.route('/game/<int:game_id>/quiz', methods=['GET', 'POST'])
-def quiz(game_id):
+@app.route('/game/<int:game_id>/quiz/<int:step>', methods=['GET', 'POST'])
+def quiz(game_id, step):
     game = Game.query.get_or_404(game_id)
+    questions = game.questions
+    total_questions = len(questions)
+    
+    if total_questions == 0:
+        flash('У этой игры пока нет теста.')
+        return redirect(url_for('game_detail', game_id=game.id))
+
+    # Если это первый шаг, очищаем старые результаты в сессии
+    if step == 1:
+        session['quiz_scores'] = {}
+
+    # Если пользователь нажал "Ответить"
     if request.method == 'POST':
-        scores = defaultdict(int)
-        for question in game.questions:
-            option_id = request.form.get(f'q{question.id}')
-            if option_id:
-                option = AnswerOption.query.get(int(option_id))
-                if option:
-                    scores[option.character_id] += 1
+        option_id = request.form.get('option_id')
+        if not option_id:
+            flash('Пожалуйста, выберите вариант ответа.')
+            return redirect(url_for('quiz', game_id=game.id, step=step))
+        
+        # Сохраняем голос за персонажа
+        option = AnswerOption.query.get(int(option_id))
+        if option:
+            scores = session.get('quiz_scores', {})
+            char_id_str = str(option.character_id) # JSON требует строковые ключи
+            scores[char_id_str] = scores.get(char_id_str, 0) + 1
+            session['quiz_scores'] = scores
+
+        # Если это был последний вопрос — считаем результат
+        if step >= total_questions:
+            scores = session.get('quiz_scores', {})
+            # Преобразуем ключи обратно в числа для поиска в БД
+            scores_int = {int(k): v for k, v in scores.items()}
+            
+            max_score = max(scores_int.values())
+            winners = [cid for cid, score in scores_int.items() if score == max_score]
+            
+            import random
+            winner_id = random.choice(winners)
+            winner = Character.query.get(winner_id)
+            
+            # Очищаем сессию после завершения
+            session.pop('quiz_scores', None)
+            
+            return render_template('quiz_result.html', game=game, character=winner)
+        
+        # Если вопросы еще есть — переходим к следующему
+        return redirect(url_for('quiz', game_id=game.id, step=step + 1))
+
+    # Если это GET-запрос — показываем текущий вопрос (индексация с 0)
+    current_question = questions[step - 1]
+    return render_template('quiz.html', game=game, question=current_question, step=step, total=total_questions)
         
         if not scores:
             flash('Вы не ответили ни на один вопрос.')

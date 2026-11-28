@@ -348,7 +348,12 @@ def admin_users():
 @role_required('admin')
 def admin_dashboard():
     pending_games = Game.query.filter_by(is_approved=False).all()
-    return render_template('admin_dashboard.html', pending_games=pending_games)
+    pending_genres = Genre.query.filter_by(is_approved=False).all() # Новое
+    pending_authors = Author.query.filter_by(is_approved=False).all() # Новое
+    return render_template('admin_dashboard.html', 
+                           pending_games=pending_games, 
+                           pending_genres=pending_genres,
+                           pending_authors=pending_authors)
 
 @app.route('/admin/approve_game/<int:game_id>')
 @login_required
@@ -358,6 +363,26 @@ def approve_game(game_id):
     game.is_approved = True
     db.session.commit()
     flash(f'Игра "{game.title}" одобрена и опубликована!')
+    return redirect(url_for('admin_dashboard'))
+
+@app.route('/admin/approve_genre/<int:genre_id>')
+@login_required
+@role_required('admin')
+def approve_genre(genre_id):
+    genre = Genre.query.get_or_404(genre_id)
+    genre.is_approved = True
+    db.session.commit()
+    flash(f'Жанр "{genre.name}" одобрен!')
+    return redirect(url_for('admin_dashboard'))
+
+@app.route('/admin/approve_author/<int:author_id>')
+@login_required
+@role_required('admin')
+def approve_author(author_id):
+    author = Author.query.get_or_404(author_id)
+    author.is_approved = True
+    db.session.commit()
+    flash(f'Автор "{author.name}" одобрен!')
     return redirect(url_for('admin_dashboard'))
     
 if __name__ == '__main__':

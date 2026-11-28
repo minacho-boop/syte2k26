@@ -4,6 +4,7 @@ from flask_login import LoginManager, UserMixin, login_user, login_required, log
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
 from collections import defaultdict
+import random
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'dev-secret-key-change-in-production'
@@ -132,12 +133,20 @@ def quiz(game_id):
                 option = AnswerOption.query.get(int(option_id))
                 if option:
                     scores[option.character_id] += 1
+        
         if not scores:
             flash('Вы не ответили ни на один вопрос.')
             return redirect(url_for('quiz', game_id=game.id))
-        winner_id = max(scores, key=scores.get)
+        
+        # --- НАЧАЛО ЗАМЕНЫ ---
+        max_score = max(scores.values())
+        winners = [char_id for char_id, score in scores.items() if score == max_score]
+        winner_id = random.choice(winners)
         winner = Character.query.get(winner_id)
+        # --- КОНЕЦ ЗАМЕНЫ ---
+
         return render_template('quiz_result.html', game=game, character=winner, scores=scores)
+        
     return render_template('quiz.html', game=game)
 
 # ---------- Аутентификация ----------

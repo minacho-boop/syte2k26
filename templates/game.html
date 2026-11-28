@@ -24,7 +24,7 @@
     {% endfor %}
   </ul>
   {% if game.questions %}
-    <p><a href="{{ url_for('quiz', game_id=game.id) }}">Пройти тест «Какой ты персонаж?»</a></p>
+    <p><a href="{{ url_for('quiz', game_id=game.id, step=1) }}">Пройти тест «Какой ты персонаж?»</a></p>
   {% endif %}
 
   <p>

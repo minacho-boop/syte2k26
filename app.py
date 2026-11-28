@@ -57,11 +57,13 @@ class Game(db.Model):
 class Genre(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(80), unique=True, nullable=False)
+    is_approved = db.Column(db.Boolean, default=False)
 
 class Author(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(120), nullable=False)
     bio = db.Column(db.Text)
+    is_approved = db.Column(db.Boolean, default=False)
 
 class Character(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -211,6 +213,38 @@ def edit_game(game_id):
     all_genres = Genre.query.all()
     all_authors = Author.query.all()
     return render_template('edit_game.html', game=game, all_genres=all_genres, all_authors=all_authors)
+
+@app.route('/admin/add_genre', methods=['GET', 'POST'])
+@login_required
+@role_required('admin', 'editor')
+def add_genre():
+    if request.method == 'POST':
+        name = request.form['name']
+        # Если добавляет админ — сразу одобрено, если редактор — нет
+        is_approved = True if current_user.role == 'admin' else False
+        
+        new_genre = Genre(name=name, is_approved=is_approved)
+        db.session.add(new_genre)
+        db.session.commit()
+        flash('Жанр добавлен!')
+        return redirect(url_for('index'))
+    return render_template('add_genre.html')
+
+@app.route('/admin/add_author', methods=['GET', 'POST'])
+@login_required
+@role_required('admin', 'editor')
+def add_author():
+    if request.method == 'POST':
+        name = request.form['name']
+        bio = request.form.get('bio', '')
+        is_approved = True if current_user.role == 'admin' else False
+        
+        new_author = Author(name=name, bio=bio, is_approved=is_approved)
+        db.session.add(new_author)
+        db.session.commit()
+        flash('Автор добавлен!')
+        return redirect(url_for('index'))
+    return render_template('add_author.html')
 
 @app.route('/game/<int:game_id>/quiz/<int:step>', methods=['GET', 'POST'])
 def quiz(game_id, step):

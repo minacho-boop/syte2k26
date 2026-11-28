@@ -1,16 +1,28 @@
-<!DOCTYPE html>
-<html>
-<head><title>Игры</title></head>
 <body>
   <h1>Каталог игр</h1>
+  
   {% if current_user.is_authenticated %}
     <p>Вы вошли как {{ current_user.username }} ({{ current_user.role }}) | <a href="{{ url_for('logout') }}">Выйти</a></p>
+    
+    <!-- ВОТ СЮДА ВСТАВЛЯЕМ ВАШ КОД -->
     {% if current_user.role == 'admin' %}
-      <a href="{{ url_for('admin_users') }}">Управление пользователями</a>
+      <p>
+        <a href="{{ url_for('admin_users') }}">Управление пользователями</a> | 
+        <a href="{{ url_for('admin_dashboard') }}">Модерация игр</a>
+      </p>
     {% endif %}
+    <!-- КОНЕЦ ВАШЕГО КОДА -->
+
+    <!-- (Опционально) Кнопка добавления игры для админа и редактора -->
+    {% if current_user.role in ['admin', 'editor'] %}
+      <p><a href="{{ url_for('add_game') }}">➕ Добавить новую игру</a></p>
+    {% endif %}
+
   {% else %}
     <a href="{{ url_for('login') }}">Вход</a> | <a href="{{ url_for('register') }}">Регистрация</a>
   {% endif %}
+
+  <!-- Ниже идет ваш список игр -->
   <ul>
     {% for game in games %}
       <li>
@@ -20,4 +32,3 @@
     {% endfor %}
   </ul>
 </body>
-</html>

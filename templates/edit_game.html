@@ -35,6 +35,19 @@
         {% endfor %}
         <br>
 
+        <label>Ссылка на скачивание:</label>
+        <input type="text" name="download_url" value="{{ game.download_url or '' }}">
+
+        <label>Ссылка на донат:</label>
+        <input type="text" name="donate_url" value="{{ game.donate_url or '' }}">
+
+        <label>Имя файла обложки (из static/uploads):</label>
+        <input type="text" name="image_file" value="{{ game.image_file or '' }}">
+        
+        <label>Интересные факты:</label>
+
+        <textarea name="interesting_facts" rows="3">{{ game.interesting_facts or '' }}</textarea>
+
         <button type="submit">Сохранить изменения</button>
     </form>
 </body>

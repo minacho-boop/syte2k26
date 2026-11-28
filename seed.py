@@ -83,10 +83,10 @@ def seed_data():
         db.session.add(q3)
         db.session.commit()
 
-        opt7 = AnswerOption(question_id=q1.id, text='Да, можно пользоваться любыми грязными методами, можно идти на любые меры, но... Правда неизбежно восторжествует. В своей борьбе мы должны пользоваться только тем, что имеем в своём распоряжении.', character_id=char3.id)
-        opt8 = AnswerOption(question_id=q1.id, text='Доверять людям и полагаться на них — это единственный способ добиться истины.', character_id=char1.id)
-        opt9 = AnswerOption(question_id=q1.id, text='Тебе нужно перестать судить обо всем, основываясь на узколобых культурных предположениях!', character_id=char2.id)
-        opt10 = AnswerOption(question_id=q1.id, text='Я надеялся придумать вопрос, пока протестовал, Ваша честь... Не вышло', character_id=char1.id)
+        opt7 = AnswerOption(question_id=q3.id, text='Да, можно пользоваться любыми грязными методами, можно идти на любые меры, но... Правда неизбежно восторжествует. В своей борьбе мы должны пользоваться только тем, что имеем в своём распоряжении.', character_id=char3.id)
+        opt8 = AnswerOption(question_id=q3.id, text='Доверять людям и полагаться на них — это единственный способ добиться истины.', character_id=char1.id)
+        opt9 = AnswerOption(question_id=q3.id, text='Тебе нужно перестать судить обо всем, основываясь на узколобых культурных предположениях!', character_id=char2.id)
+        opt10 = AnswerOption(question_id=q3.id, text='Я надеялся придумать вопрос, пока протестовал, Ваша честь... Не вышло', character_id=char1.id)
         db.session.add_all([opt7, opt8, opt9, opt10])
         db.session.commit()
 

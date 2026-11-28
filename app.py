@@ -52,6 +52,7 @@ class Game(db.Model):
     authors = db.relationship('Author', secondary=game_author, backref='games')
     characters = db.relationship('Character', backref='game', cascade='all, delete-orphan')
     questions = db.relationship('Question', backref='game', cascade='all, delete-orphan')
+    is_approved = db.Column(db.Boolean, default=False) 
 
 class Genre(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -109,7 +110,13 @@ with app.app_context():
 # ---------- Маршруты ----------
 @app.route('/')
 def index():
-    games = Game.query.all()
+    if current_user.is_authenticated and current_user.role == 'admin':
+        # Админ видит все игры (и одобренные, и нет)
+        games = Game.query.all()
+    else:
+        # Читатели и редакторы видят только одобренные игры
+        games = Game.query.filter_by(is_approved=True).all()
+        
     return render_template('index.html', games=games)
 
 @app.route('/game/<int:game_id>')
@@ -124,6 +131,86 @@ def game_detail(game_id):
             Game.genres.any(Genre.id.in_(genre_ids))
         ).limit(4).all()
     return render_template('game.html', game=game, similar=similar)
+
+@app.route('/admin/add_game', methods=['GET', 'POST'])
+@login_required
+@role_required('admin', 'editor')
+def add_game():
+    if request.method == 'POST':
+        title = request.form['title']
+        description = request.form['description']
+        status = request.form['status']
+        download_url = request.form.get('download_url', '')
+        
+        # Если добавляет админ — игра публикуется сразу. Если редактор — уходит на модерацию.
+        is_approved = True if current_user.role == 'admin' else False
+        
+        new_game = Game(title=title, description=description, status=status, 
+                        download_url=download_url, is_approved=is_approved)
+        
+        # Обработка галочек ЖАНРОВ
+        selected_genres = request.form.getlist('genres')
+        for genre_id in selected_genres:
+            genre = Genre.query.get(int(genre_id))
+            if genre:
+                new_game.genres.append(genre)
+                
+        # Обработка галочек АВТОРОВ
+        selected_authors = request.form.getlist('authors')
+        for author_id in selected_authors:
+            author = Author.query.get(int(author_id))
+            if author:
+                new_game.authors.append(author)
+                
+        db.session.add(new_game)
+        db.session.commit()
+        
+        flash('Игра успешно добавлена!')
+        return redirect(url_for('index'))
+        
+    # Если мы просто открываем страницу (GET), передаем в HTML списки жанров и авторов
+    all_genres = Genre.query.all()
+    all_authors = Author.query.all()
+    return render_template('add_game.html', all_genres=all_genres, all_authors=all_authors)
+
+@app.route('/admin/edit_game/<int:game_id>', methods=['GET', 'POST'])
+@login_required
+@role_required('admin', 'editor')
+def edit_game(game_id):
+    game = Game.query.get_or_404(game_id)
+    
+    if request.method == 'POST':
+        # Обновляем текстовые поля
+        game.title = request.form['title']
+        game.description = request.form['description']
+        game.status = request.form['status']
+        game.download_url = request.form.get('download_url', '')
+        
+        # Модерация: если правит редактор, игра снова скрывается до проверки
+        if current_user.role == 'editor':
+            game.is_approved = False
+            flash('Изменения отправлены на модерацию.')
+        else:
+            flash('Изменения сохранены.')
+            
+        # Очищаем старые связи и добавляем новые
+        game.genres.clear() # Удаляем все старые жанры этой игры
+        for genre_id in request.form.getlist('genres'):
+            genre = Genre.query.get(int(genre_id))
+            if genre: game.genres.append(genre)
+            
+        game.authors.clear() # Удаляем старых авторов
+        for author_id in request.form.getlist('authors'):
+            author = Author.query.get(int(author_id))
+            if author: game.authors.append(author)
+            
+        db.session.commit()
+        return redirect(url_for('game_detail', game_id=game.id))
+        
+    # Передаем игру, а также списки для галочек
+    all_genres = Genre.query.all()
+    all_authors = Author.query.all()
+    return render_template('edit_game.html', game=game, all_genres=all_genres, all_authors=all_authors)
 
 @app.route('/game/<int:game_id>/quiz/<int:step>', methods=['GET', 'POST'])
 def quiz(game_id, step):

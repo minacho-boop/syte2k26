@@ -58,7 +58,7 @@ def seed_data():
         db.session.commit()
 
         # Создаем тест
-        q1 = Question(game_id=game1.id, text='Как вы обычно решаете проблемы?', image_file='question1.jpg')
+        q1 = Question(game_id=game1.id, text='Как вы обычно решаете проблемы?', image_file='question1.gif')
         db.session.add(q1)
         db.session.commit()
 
@@ -69,7 +69,7 @@ def seed_data():
         db.session.add_all([opt1, opt2, opt3])
         db.session.commit()
 
-        q2 = Question(game_id=game1.id, text='Как вы проводите свободное время?', image_file='question2.jpg')
+        q2 = Question(game_id=game1.id, text='Как вы проводите свободное время?', image_file='question2.gif')
         db.session.add(q2)
         db.session.commit()
 
@@ -79,7 +79,7 @@ def seed_data():
         db.session.add_all([opt4, opt5, opt6])
         db.session.commit()
 
-        q3 = Question(game_id=game1.id, text='Выберите понравившуюся цитату.', image_file='question3.jpg')
+        q3 = Question(game_id=game1.id, text='Выберите понравившуюся цитату.', image_file='question3.gif')
         db.session.add(q3)
         db.session.commit()
 

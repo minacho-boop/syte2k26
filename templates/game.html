@@ -15,10 +15,14 @@
   <h2>Персонажи</h2>
   <ul>
     {% for ch in game.characters %}
-      <li><strong>{{ ch.name }}</strong> — {{ ch.description }}</li>
+      <li>
+        <!-- Выводим картинку -->
+        <img src="{{ url_for('static', filename='uploads/' + ch.image_file) }}" alt="{{ ch.name }}" width="100" style="border-radius: 10px; vertical-align: middle; margin-right: 15px;">
+        
+        <strong>{{ ch.name }}</strong> — {{ ch.description }}
+      </li>
     {% endfor %}
   </ul>
-
   {% if game.questions %}
     <p><a href="{{ url_for('quiz', game_id=game.id) }}">Пройти тест «Какой ты персонаж?»</a></p>
   {% endif %}

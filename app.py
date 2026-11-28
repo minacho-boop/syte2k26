@@ -143,12 +143,16 @@ def add_game():
         description = request.form['description']
         status = request.form['status']
         download_url = request.form.get('download_url', '')
+        donate_url = request.form.get('donate_url', '')
+        image_file = request.form.get('image_file', '')
+        interesting_facts = request.form.get('interesting_facts', '')
+        
         
         # Если добавляет админ — игра публикуется сразу. Если редактор — уходит на модерацию.
         is_approved = True if current_user.role == 'admin' else False
         
         new_game = Game(title=title, description=description, status=status, 
-                        download_url=download_url, is_approved=is_approved)
+                        download_url=download_url, donate_url=donate_url, image_file=image_file, interesting_facts=interesting_facts, is_approved=is_approved)
         
         # Обработка галочек ЖАНРОВ
         selected_genres = request.form.getlist('genres')
@@ -187,6 +191,10 @@ def edit_game(game_id):
         game.description = request.form['description']
         game.status = request.form['status']
         game.download_url = request.form.get('download_url', '')
+        game.donate_url = request.form.get('donate_url', '')
+        game.image_file = request.form.get('image_file', '')
+        game.interesting_facts = request.form.get('interesting_facts', '')
+
         
         # Модерация: если правит редактор, игра снова скрывается до проверки
         if current_user.role == 'editor':

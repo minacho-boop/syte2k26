@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Добавить игру</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: auto; padding: 20px; }
+        input[type="text"], textarea, select { width: 100%; padding: 8px; margin: 5px 0 15px 0; }
+        .checkbox-group { margin-bottom: 15px; }
+        button { padding: 10px 20px; background: #28a745; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Добавить новую игру</h1>
+    <form method="post">
+        <label>Название:</label>
+        <input type="text" name="title" required>
+
+        <label>Описание:</label>
+        <textarea name="description" rows="4" required></textarea>
+
+        <label>Статус:</label>
+        <select name="status">
+            <option value="completed">Завершена</option>
+            <option value="in_development">В разработке</option>
+        </select>
+
+        <label>Ссылка на скачивание:</label>
+        <input type="text" name="download_url">
+
+        <!-- Выбор жанров -->
+        <label>Жанры (можно выбрать несколько):</label>
+        <div class="checkbox-group">
+            {% for genre in all_genres %}
+                <label>
+                    <input type="checkbox" name="genres" value="{{ genre.id }}"> {{ genre.name }}
+                </label><br>
+            {% endfor %}
+        </div>
+
+        <!-- Выбор авторов -->
+        <label>Авторы (можно выбрать несколько):</label>
+        <div class="checkbox-group">
+            {% for author in all_authors %}
+                <label>
+                    <input type="checkbox" name="authors" value="{{ author.id }}"> {{ author.name }}
+                </label><br>
+            {% endfor %}
+        </div>
+
+        <button type="submit">Сохранить</button>
+    </form>
+    <br>
+    <a href="{{ url_for('index') }}">На главную</a>
+</body>
+</html>

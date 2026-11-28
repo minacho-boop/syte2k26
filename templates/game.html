@@ -41,26 +41,30 @@
     </div>
   {% endif %}
 
-  <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-left: 5px solid #ffc107; border-radius: 5px;">
+   <!-- Блок со статусом и ссылками (минимализм) -->
+  <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #ddd;">
     {% if game.status == 'in_development' %}
-      <h3 style="margin-top: 0; color: #856404;">🚧 Игра находится в разработке</h3>
-      <p>Автор работает над проектом. Вы можете поддержать разработку материально!</p>
+      <p><strong>Статус:</strong> В разработке</p>
+      <p>Автор работает над проектом. Вы можете поддержать разработку:</p>
       {% if game.donate_url %}
-        <a href="{{ game.donate_url }}" target="_blank" style="display: inline-block; background: #28a745; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;"> Поддержать проект</a>
+        <p><a href="{{ game.donate_url }}" target="_blank">Поддержать проект</a></p>
       {% else %}
         <p><em>Ссылка на донат скоро появится.</em></p>
       {% endif %}
+      
     {% else %}
-      <h3 style="margin-top: 0; color: #155724;"> Игра завершена</h3>
+      <p><strong>Статус:</strong> Завершена</p>
+      
       {% if game.download_url %}
-        <a href="{{ game.download_url }}" target="_blank" style="display: inline-block; background: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;"> Скачать игру</a>
+        <p><a href="{{ game.download_url }}" target="_blank">Скачать игру</a></p>
       {% endif %}
+      
       {% if game.donate_url %}
-        <a href="{{ game.donate_url }}" target="_blank" style="display: inline-block; background: #ff9800; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; margin-left: 10px;"> Поддержать автора</a>
+        <p><a href="{{ game.donate_url }}" target="_blank">Поддержать автора</a></p>
       {% endif %}
     {% endif %}
   </div>
-
+  
   <h2>Вам может понравиться</h2>
   <ul>
     {% for s in similar %}

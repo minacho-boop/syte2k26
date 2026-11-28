@@ -17,22 +17,22 @@ def seed_data():
         db.session.commit()
 
         # Создаем жанры
-        rpg = Genre(name='RPG')
-        adventure = Genre(name='Приключения')
-        action = Genre(name='Экшн')
-        strategy = Genre(name='Стратегия')
-        simulator = Genre(name='Симулятор')
-        horror = Genre(name='Хоррор')
-        sandbox = Genre(name='Песочница')
-        puzzle = Genre(name='Головоломка')
-        stealth = Genre(name='Стелс')
-        quest = Genre(name='Квест')
+        rpg = Genre(name='RPG', is_approved=True)
+        adventure = Genre(name='Приключения', is_approved=True)
+        action = Genre(name='Экшн', is_approved=True)
+        strategy = Genre(name='Стратегия', is_approved=True)
+        simulator = Genre(name='Симулятор', is_approved=True)
+        horror = Genre(name='Хоррор', is_approved=True)
+        sandbox = Genre(name='Песочница', is_approved=True)
+        puzzle = Genre(name='Головоломка', is_approved=True)
+        stealth = Genre(name='Стелс', is_approved=True)
+        quest = Genre(name='Квест', is_approved=True)
         
         db.session.add_all([rpg, adventure, action, strategy, simulator, horror, sandbox, puzzle, stealth, quest])
 
         # Создаем авторов
-        author1 = Author(name='Capcom')
-        author2 = Author(name='Сю Такуми')
+        author1 = Author(name='Capcom', is_approved=True)
+        author2 = Author(name='Сю Такуми', is_approved=True)
         db.session.add_all([author1, author2])
         db.session.commit()
 

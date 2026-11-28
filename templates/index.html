@@ -4,18 +4,18 @@
   {% if current_user.is_authenticated %}
     <p>Вы вошли как {{ current_user.username }} ({{ current_user.role }}) | <a href="{{ url_for('logout') }}">Выйти</a></p>
     
-    <!-- ВОТ СЮДА ВСТАВЛЯЕМ ВАШ КОД -->
-    {% if current_user.role == 'admin' %}
-      <p>
-        <a href="{{ url_for('admin_users') }}">Управление пользователями</a> | 
-        <a href="{{ url_for('admin_dashboard') }}">Модерация игр</a>
-      </p>
-    {% endif %}
-    <!-- КОНЕЦ ВАШЕГО КОДА -->
-
-    <!-- (Опционально) Кнопка добавления игры для админа и редактора -->
-    {% if current_user.role in ['admin', 'editor'] %}
-      <p><a href="{{ url_for('add_game') }}">➕ Добавить новую игру</a></p>
+ {% if current_user.role in ['admin', 'editor'] %}
+      <div style="margin-bottom: 20px; padding: 10px; background: #f4f4f4; border: 1px solid #ddd;">
+        <strong>Панель управления:</strong><br>
+        <a href="{{ url_for('add_game') }}">Добавить игру</a> | 
+        <a href="{{ url_for('add_genre') }}">Добавить жанр</a> | 
+        <a href="{{ url_for('add_author') }}">Добавить автора</a>
+        
+        <!-- Ссылка на модерацию ТОЛЬКО для админа -->
+        {% if current_user.role == 'admin' %}
+          | <a href="{{ url_for('admin_dashboard') }}" style="font-weight: bold; color: green;">Модерация</a>
+        {% endif %}
+      </div>
     {% endif %}
 
   {% else %}

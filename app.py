@@ -52,6 +52,8 @@ class Game(db.Model):
     authors = db.relationship('Author', secondary=game_author, backref='games')
     characters = db.relationship('Character', backref='game', cascade='all, delete-orphan')
     questions = db.relationship('Question', backref='game', cascade='all, delete-orphan')
+    interesting_facts = db.Column(db.Text, nullable=True) 
+    image_file = db.Column(db.String(200), nullable=True)
     is_approved = db.Column(db.Boolean, default=False) 
 
 class Genre(db.Model):

@@ -42,8 +42,9 @@ def seed_data():
             description='Серия компьютерных игр в жанре квеста, созданная Сю Такуми и изданная Capcom, в которой игроки примеряют на себя роль адвоката в вымышленном судебном сеттинге, основанном на японской системе расследований уголовных дел, чтобы добиться для своих клиентов вердикта «невиновен», при этом проводя расследования, изучая доказательства и устраивая перекрёстный допрос свидетелям.',
             status='completed',
             download_url='https://store.steampowered.com/curator/44969618-Ace-Attorney-Franchise/',
-            donate_url=''
-        )
+            donate_url='',
+            interesting_facts='')
+            
         # Привязываем жанры и авторов
         game1.genres.extend([rpg, quest])
         game1.authors.extend([author1])

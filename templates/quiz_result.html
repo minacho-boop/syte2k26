@@ -1,16 +1,57 @@
 <!DOCTYPE html>
 <html>
-<head><title>Результат</title></head>
+<head>
+    <title>Ваш результат</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding-top: 50px;
+            background-color: #f4f4f9;
+        }
+        .result-box {
+            background: white;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+        .character-photo {
+            width: 300px;
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #007bff;
+            text-decoration: none;
+            font-size: 18px;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
 <body>
-  <h1>Ваш персонаж — {{ character.name }}</h1>
-  <p>{{ character.description }}</p>
-  <h3>Баллы:</h3>
-  <ul>
-    {% for char_id, score in scores.items() %}
-      {% set ch = character.query.get(char_id) %} {# в реальном коде передайте список персонажей из маршрута #}
-      <li>{{ ch.name }}: {{ score }}</li>
-    {% endfor %}
-  </ul>
-  <a href="{{ url_for('game_detail', game_id=game.id) }}">Вернуться к игре</a>
+
+    <div class="result-box">
+        <h1>Вы — {{ character.name }}</h1>
+        
+        <img class="character-photo" src="{{ url_for('static', filename='uploads/' + character.image_file) }}" alt="{{ character.name }}">
+        
+        <br>
+        
+        <a class="back-link" href="{{ url_for('game_detail', game_id=game.id) }}">← Вернуться к игре</a>
+    </div>
+
 </body>
 </html>

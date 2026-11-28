@@ -18,5 +18,27 @@
     {% else %}
         <p>Нет новых игр для проверки. Все чисто!</p>
     {% endif %}
+
+        <h2>Жанры, ожидающие проверки:</h2>
+    {% if pending_genres %}
+        <ul>
+        {% for genre in pending_genres %}
+            <li>{{ genre.name }} — <a href="{{ url_for('approve_genre', genre_id=genre.id) }}" style="color: green;">[Одобрить]</a></li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>Нет новых жанров.</p>
+    {% endif %}
+
+    <h2>Авторы, ожидающие проверки:</h2>
+    {% if pending_authors %}
+        <ul>
+        {% for author in pending_authors %}
+            <li>{{ author.name }} — <a href="{{ url_for('approve_author', author_id=author.id) }}" style="color: green;">[Одобрить]</a></li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>Нет новых авторов.</p>
+    {% endif %}
 </body>
 </html>

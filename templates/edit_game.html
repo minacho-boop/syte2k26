@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head><title>Редактировать {{ game.title }}</title></head>
+<body>
+    <h1>Редактировать: {{ game.title }}</h1>
+    <form method="post">
+        <label>Название:</label><br>
+        <input type="text" name="title" value="{{ game.title }}" required><br><br>
+
+        <label>Описание:</label><br>
+        <textarea name="description" rows="4" required>{{ game.description }}</textarea><br><br>
+
+        <label>Статус:</label><br>
+        <select name="status">
+            <option value="completed" {% if game.status == 'completed' %}selected{% endif %}>Завершена</option>
+            <option value="in_development" {% if game.status == 'in_development' %}selected{% endif %}>В разработке</option>
+        </select><br><br>
+
+        <label>Жанры:</label><br>
+        {% for genre in all_genres %}
+            <label>
+                <!-- Если жанр уже есть у игры, ставим галочку -->
+                <input type="checkbox" name="genres" value="{{ genre.id }}" 
+                {% if genre in game.genres %}checked{% endif %}> {{ genre.name }}
+            </label><br>
+        {% endfor %}
+        <br>
+        
+        <label>Авторы:</label><br>
+        {% for author in all_authors %}
+            <label>
+                <input type="checkbox" name="authors" value="{{ author.id }}" 
+                {% if author in game.authors %}checked{% endif %}> {{ author.name }}
+            </label><br>
+        {% endfor %}
+        <br>
+
+        <button type="submit">Сохранить изменения</button>
+    </form>
+</body>
+</html>

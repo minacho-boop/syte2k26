@@ -6,12 +6,14 @@ from functools import wraps
 from collections import defaultdict
 import random
 from flask import Flask, render_template, request, redirect, url_for, flash, abort, session
+from flask_migrate import Migrate
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'dev-secret-key-change-in-production'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///games.db'  # для PostgreSQL: 'postgresql://...'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
+migrate = Migrate(app, db)
 
 login_manager = LoginManager(app)
 login_manager.login_view = 'login'

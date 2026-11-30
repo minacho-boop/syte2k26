@@ -158,20 +158,49 @@ def add_game():
         new_game = Game(title=title, description=description, status=status, 
                         download_url=download_url, donate_url=donate_url, image_file=image_file, interesting_facts=interesting_facts, is_approved=is_approved)
         
-        # Обработка галочек ЖАНРОВ
+        # 1. Сначала обрабатываем галочки (существующие жанры/авторы)
         selected_genres = request.form.getlist('genres')
         for genre_id in selected_genres:
             genre = Genre.query.get(int(genre_id))
             if genre:
                 new_game.genres.append(genre)
                 
-        # Обработка галочек АВТОРОВ
         selected_authors = request.form.getlist('authors')
         for author_id in selected_authors:
             author = Author.query.get(int(author_id))
             if author:
                 new_game.authors.append(author)
-                
+
+        # 2. Теперь обрабатываем НОВЫЕ жанры из текстового поля
+        new_genres_str = request.form.get('new_genres', '')
+        if new_genres_str:
+            # Разбиваем строку по запятым и убираем лишние пробелы
+            genre_names = [g.strip() for g in new_genres_str.split(',') if g.strip()]
+            for g_name in genre_names:
+                # Проверяем, есть ли уже такой жанр в базе
+                existing_genre = Genre.query.filter_by(name=g_name).first()
+                if existing_genre:
+                    # Если есть — просто привязываем к игре
+                    new_game.genres.append(existing_genre)
+                else:
+                    # Если нет — создаем новый (сразу одобренный, т.к. это делает админ)
+                    new_genre = Genre(name=g_name, is_approved=True)
+                    db.session.add(new_genre)
+                    new_game.genres.append(new_genre)
+
+        # 3. Теперь обрабатываем НОВЫХ авторов
+        new_authors_str = request.form.get('new_authors', '')
+        if new_authors_str:
+            author_names = [a.strip() for a in new_authors_str.split(',') if a.strip()]
+            for a_name in author_names:
+                existing_author = Author.query.filter_by(name=a_name).first()
+                if existing_author:
+                    new_game.authors.append(existing_author)
+                else:
+                    new_author = Author(name=a_name, is_approved=True)
+                    db.session.add(new_author)
+                    new_game.authors.append(new_author)
+
         db.session.add(new_game)
         db.session.commit()
         

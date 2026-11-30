@@ -36,7 +36,6 @@
         
         <label>Интересные факты:</label>
         <textarea name="interesting_facts" rows="3"></textarea>
-        <!-- КОНЕЦ ДОБАВЛЕНИЯ -->
 
         <label>Жанры (можно выбрать несколько):</label>
         <div class="checkbox-group">
@@ -47,6 +46,9 @@
             {% endfor %}
         </div>
 
+        <label>Добавить новые жанры (через запятую):</label>
+        <input type="text" name="new_genres" placeholder="Например: Инди, Гонки, Спорт">
+
         <label>Авторы (можно выбрать несколько):</label>
         <div class="checkbox-group">
             {% for author in all_authors %}
@@ -56,6 +58,9 @@
             {% endfor %}
         </div>
 
+        <label>Добавить новых авторов (через запятую):</label>
+        <input type="text" name="new_authors" placeholder="Например: Valve, CD Projekt">
+        
         <button type="submit">Сохранить</button>
     </form>
     <br>

@@ -15,17 +15,25 @@
   </p>
   <p>{{ game.description }}</p>
 
-  <h2>Персонажи</h2>
+    <h2>Персонажи</h2>
   <ul>
     {% for ch in game.characters %}
       <li>
-        <!-- Выводим картинку -->
-        <img src="{{ url_for('static', filename='uploads/' + ch.image_file) }}" alt="{{ ch.name }}" width="100" style="border-radius: 10px; vertical-align: middle; margin-right: 15px;">
-        
+        <img 
+            src="{{ url_for('static', filename='uploads/' + ch.image_file) }}" 
+            alt="{{ ch.name }}" 
+            width="100" 
+            style="border-radius: 10px; vertical-align: middle; margin-right: 15px; cursor: pointer; transition: transform 0.1s;"
+            
+            {% if ch.audio_file %}
+            onclick="playSound('{{ url_for('static', filename='audio/' + ch.audio_file) }}'); this.style.transform='scale(0.95)'; setTimeout(() => this.style.transform='scale(1)', 100);"
+            {% endif %}
+        >
         <strong>{{ ch.name }}</strong> — {{ ch.description }}
       </li>
     {% endfor %}
   </ul>
+  
   {% if game.questions %}
     <p><a href="{{ url_for('quiz', game_id=game.id, step=1) }}">Пройти тест «Какой ты персонаж?»</a></p>
   {% endif %}
@@ -73,5 +81,22 @@
       <li>Пока нет рекомендаций.</li>
     {% endfor %}
   </ul>
+
+  <!-- Один универсальный плеер, который мы будем перенастраивать -->
+<audio id="global-audio"></audio>
+
+<script>
+    function playSound(filePath) {
+        var audio = document.getElementById('global-audio');
+        if (filePath) {
+            audio.src = filePath; // Передаем путь к новому звуку
+            audio.currentTime = 0;
+            audio.play().catch(function(error) {
+                console.log("Браузер заблокировал звук: ", error);
+            });
+        }
+    }
+</script>
+  
 </body>
 </html>

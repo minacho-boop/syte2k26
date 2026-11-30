@@ -75,6 +75,7 @@ class Character(db.Model):
     name = db.Column(db.String(120), nullable=False)
     description = db.Column(db.Text)
     image_file = db.Column(db.String(200), nullable=True, default='default.png')
+    audio_file = db.Column(db.String(200), nullable=True) 
 
 class Question(db.Model):
     id = db.Column(db.Integer, primary_key=True)

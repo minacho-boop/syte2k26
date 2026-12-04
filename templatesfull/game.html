@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}{{ game.title }} - GameHub{% endblock %}
+
+{% block content %}
+    <h1>{{ game.title }}</h1>
+    
+    <div style="background: #fff; padding: 20px; border: 1px solid #ddd; margin-bottom: 20px;">
+        <p><strong>Жанры:</strong> 
+            {% for genre in game.genres %}
+                {{ genre.name }}{% if not loop.last %}, {% endif %}
+            {% endfor %}
+        </p>
+        <p><strong>Авторы:</strong> 
+            {% for author in game.authors %}
+                {{ author.name }}{% if not loop.last %}, {% endif %}
+            {% endfor %}
+        </p>
+        
+        <h3>Описание</h3>
+        <p>{{ game.description }}</p>
+        
+        {% if game.interesting_facts %}
+            <h3>Почему стоит поиграть?</h3>
+            <p>{{ game.interesting_facts }}</p>
+        {% endif %}
+
+        <h3>Персонажи</h3>
+        <ul>
+            {% for char in game.characters %}
+                <li><strong>{{ char.name }}</strong>: {{ char.description }}</li>
+            {% else %}
+                <li>Персонажи пока не добавлены.</li>
+            {% endfor %}
+        </ul>
+
+        <!-- Блок с кнопками действий -->
+        <hr style="margin: 20px 0;">
+        
+        {% if game.questions %}
+            <a href="{{ url_for('quiz', game_id=game.id, step=1) }}" class="btn" style="background: #28a745;">Пройти тест: На какого персонажа ты похож?</a>
+        {% endif %}
+
+        {% if game.status == 'in_development' and game.donate_url %}
+            <a href="{{ game.donate_url }}" target="_blank" class="btn" style="background: #e83e8c;">Поддержать проект (Донат)</a>
+        {% endif %}
+        
+        {% if game.status == 'completed' and game.download_url %}
+            <a href="{{ game.download_url }}" target="_blank" class="btn">Скачать игру</a>
+        {% endif %}
+    </div>
+
+    {% if similar %}
+        <h3>Похожие игры</h3>
+        <ul>
+            {% for s_game in similar %}
+                <li><a href="{{ url_for('game_detail', game_id=s_game.id) }}">{{ s_game.title }}</a></li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}

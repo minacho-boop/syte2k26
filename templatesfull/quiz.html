@@ -1,0 +1,23 @@
+<!-- quiz.html -->
+{% extends "base.html" %}
+{% block title %}Тест - {{ game.title }}{% endblock %}
+{% block content %}
+    <h2>Тест: На какого персонажа ты похож?</h2>
+    <p>Игра: {{ game.title }}</p>
+    <p>Вопрос {{ step }} из {{ total }}</p>
+
+    <div class="quiz-box">
+        <h3>{{ question.text }}</h3>
+        
+        <form method="POST">
+            {% for option in question.options %}
+                <div class="quiz-option">
+                    <input type="radio" name="option_id" value="{{ option.id }}" id="opt_{{ option.id }}" required>
+                    <label for="opt_{{ option.id }}">{{ option.text }}</label>
+                </div>
+            {% endfor %}
+            <br>
+            <button type="submit">Ответить</button>
+        </form>
+    </div>
+{% endblock %}

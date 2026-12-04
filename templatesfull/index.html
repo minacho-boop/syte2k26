@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Главная - GameHub{% endblock %}
+
+{% block content %}
+    <h1>Популярные инди-игры</h1>
+    
+    <div class="game-list">
+        {% for game in games %}
+            <div class="game-card">
+                <!-- Если картинки нет, можно вывести заглушку -->
+                {% if game.image_file %}
+                    <img src="{{ url_for('static', filename='images/' + game.image_file) }}" alt="{{ game.title }}" style="width: 100%; height: 150px; object-fit: cover;">
+                {% else %}
+                    <div style="width: 100%; height: 150px; background-color: #eee; text-align: center; line-height: 150px;">Нет обложки</div>
+                {% endif %}
+                
+                <h3><a href="{{ url_for('game_detail', game_id=game.id) }}">{{ game.title }}</a></h3>
+                <p>{{ game.description[:100] }}...</p>
+                <p><strong>Статус:</strong> {{ 'Завершена' if game.status == 'completed' else 'В разработке' }}</p>
+                
+                {% if current_user.is_authenticated and current_user.role in ['admin', 'editor'] %}
+                    <a href="{{ url_for('edit_game', game_id=game.id) }}" class="btn" style="background: #6c757d;">Редактировать</a>
+                {% endif %}
+            </div>
+        {% else %}
+            <p>Пока нет добавленных игр.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

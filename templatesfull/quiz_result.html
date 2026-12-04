@@ -1,0 +1,12 @@
+<!-- quiz_result.html -->
+{% extends "base.html" %}
+{% block title %}Результат теста{% endblock %}
+{% block content %}
+    <h2>Результат теста</h2>
+    <div class="quiz-box" style="text-align: center;">
+        <h3>Вы похожи на: {{ character.name }}</h3>
+        <p>{{ character.description }}</p>
+        <br>
+        <a href="{{ url_for('game_detail', game_id=game.id) }}" class="btn">Вернуться на страницу игры</a>
+    </div>
+{% endblock %}

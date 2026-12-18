@@ -8,7 +8,12 @@ import random
 from flask import Flask, render_template, request, redirect, url_for, flash, abort, session
 from flask_migrate import Migrate
 
-app = Flask(__name__)
+app = Flask(
+    __name__,
+    template_folder='templatesfull',
+    static_folder='staticdesign',
+    static_url_path='/static'
+)
 app.config['SECRET_KEY'] = 'dev-secret-key-change-in-production'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///games.db'  # для PostgreSQL: 'postgresql://...'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head><title>Редактировать {{ game.title }}</title></head>
+<body>
+    <h1>Редактировать: {{ game.title }}</h1>
+    <form method="post">
+        <label>Название:</label><br>
+        <input type="text" name="title" value="{{ game.title }}" required><br><br>
+
+        <label>Описание:</label><br>
+        <textarea name="description" rows="4" required>{{ game.description }}</textarea><br><br>
+
+        <label>Статус:</label><br>
+        <select name="status">
+            <option value="completed" {% if game.status == 'completed' %}selected{% endif %}>Завершена</option>
+            <option value="in_development" {% if game.status == 'in_development' %}selected{% endif %}>В разработке</option>
+        </select><br><br>
+
+        <hr>
+        <h3>Персонажи</h3>
+
+        {% if game.characters %}
+            {% for char in game.characters %}
+            <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
+                <input type="hidden" name="char_id" value="{{ char.id }}">
+
+                <label>Имя:</label>
+                <input type="text" name="char_name" value="{{ char.name }}" required>
+
+                <label>Описание:</label>
+                <textarea name="char_description" rows="2">{{ char.description or '' }}</textarea>
+
+                <label>Картинка (из static/uploads):</label>
+                <input type="text" name="char_image" value="{{ char.image_file or '' }}">
+
+                <label>Аудио (из static/audio):</label>
+                <input type="text" name="char_audio" value="{{ char.audio_file or '' }}">
+
+                <label>
+                    <input type="checkbox" name="delete_char" value="{{ char.id }}"> Удалить персонажа
+                </label>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>Персонажей пока нет.</p>
+        {% endif %}
+
+        <label>Добавить новых персонажей (по одному в строке: Имя | Описание | картинка | аудио):</label>
+        <textarea name="new_characters" rows="3" placeholder="Майлз Эджворт | Прокурор... | edgeworth.gif | edgeworth_voice.mp3"></textarea>
+
+        <label>Жанры:</label><br>
+        {% for genre in all_genres %}
+            <label>
+                <!-- Если жанр уже есть у игры, ставим галочку -->
+                <input type="checkbox" name="genres" value="{{ genre.id }}" 
+                {% if genre in game.genres %}checked{% endif %}> {{ genre.name }}
+            </label><br>
+        {% endfor %}
+        <br>
+        
+        <label>Авторы:</label><br>
+        {% for author in all_authors %}
+            <label>
+                <input type="checkbox" name="authors" value="{{ author.id }}" 
+                {% if author in game.authors %}checked{% endif %}> {{ author.name }}
+            </label><br>
+        {% endfor %}
+        <br>
+
+        <label>Ссылка на скачивание:</label>
+        <input type="text" name="download_url" value="{{ game.download_url or '' }}">
+
+        <label>Ссылка на донат:</label>
+        <input type="text" name="donate_url" value="{{ game.donate_url or '' }}">
+
+        <label>Имя файла обложки (из static/uploads):</label>
+        <input type="text" name="image_file" value="{{ game.image_file or '' }}">
+        
+        <label>Интересные факты:</label>
+
+        <textarea name="interesting_facts" rows="3">{{ game.interesting_facts or '' }}</textarea>
+
+        <button type="submit">Сохранить изменения</button>
+    </form>
+</body>
+</html>

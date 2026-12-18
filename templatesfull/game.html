@@ -25,27 +25,34 @@
             <p>{{ game.interesting_facts }}</p>
         {% endif %}
 
-    <h3>Персонажи</h3>
-    <ul>
-        {% for ch in game.characters %}
-            <li>
-                {% if ch.image_file %}
-                <img
-                    src="{{ url_for('static', filename='uploads/' + ch.image_file) }}"
-                    alt="{{ ch.name }}"
-                    width="100"
-                    style="border-radius: 10px; vertical-align: middle; margin-right: 15px; cursor: pointer; transition: transform 0.1s;"
-                    {% if ch.audio_file %}
-                    onclick="playSound('{{ url_for('static', filename='audio/' + ch.audio_file) }}'); this.style.transform='scale(0.95)'; setTimeout(() => this.style.transform='scale(1)', 100);"
-                    {% endif %}
-                >
+        <h3>Персонажи</h3>
+        <ul>
+            {% for ch in game.characters %}
+                <li>
+                    {% if ch.image_file %}
+                    <img
+                        src="{{ url_for('static', filename='uploads/' + ch.image_file) }}"
+                        alt="{{ ch.name }}"
+                width="100"
+                style="border-radius: 10px; vertical-align: middle; margin-right: 15px;"
+                {% if ch.audio_file %}
+                onclick="playSound('{{ url_for('static', filename='audio/' + ch.audio_file) }}')"
                 {% endif %}
-                <strong>{{ ch.name }}</strong> — {{ ch.description }}
-            </li>
-        {% else %}
-            <li>Персонажи пока не добавлены.</li>
-        {% endfor %}
-    </ul>
+            >
+            {% endif %}
+            <strong>{{ ch.name }}</strong> — {{ ch.description }}
+        </li>
+    {% else %}
+        <li>Персонажи пока не добавлены.</li>
+    {% endfor %}
+</ul>
+
+{% if game.image_file %}
+    <p>
+        <img src="{{ url_for('static', filename='uploads/' + game.image_file) }}"
+             alt="{{ game.title }}" style="max-width: 300px;">
+    </p>
+{% endif %}
 
 {% if game.image_file %}
     <p><img src="{{ url_for('static', filename='uploads/' + game.image_file) }}" alt="{{ game.title }}" style="max-width: 300px;"></p>

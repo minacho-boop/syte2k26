@@ -82,6 +82,36 @@
     {% endfor %}
   </ul>
 
+  <hr>
+<h3>Комментарии</h3>
+
+{% if current_user.is_authenticated %}
+<form method="post" action="{{ url_for('add_comment', game_id=game.id) }}">
+    <textarea name="text" rows="3" required placeholder="Ваш комментарий..."></textarea><br>
+    <button type="submit">Отправить</button>
+</form>
+{% else %}
+<p><a href="{{ url_for('login') }}">Войдите</a>, чтобы оставить комментарий.</p>
+{% endif %}
+
+{% if comments %}
+    {% for comment in comments %}
+    <div style="border: 1px solid #ccc; padding: 10px; margin: 10px 0;">
+        <b>{{ comment.user.username }}</b>
+        <small>{{ comment.created_at.strftime('%d.%m.%Y %H:%M') }}</small>
+        <p>{{ comment.text }}</p>
+
+        {% if current_user.is_authenticated and (current_user.id == comment.user_id or current_user.role == 'admin') %}
+        <form method="post" action="{{ url_for('delete_comment', comment_id=comment.id) }}">
+            <button type="submit">Удалить</button>
+        </form>
+        {% endif %}
+    </div>
+    {% endfor %}
+{% else %}
+    <p>Комментариев пока нет.</p>
+{% endif %}
+
   <!-- Один универсальный плеер, который мы будем перенастраивать -->
 <audio id="global-audio"></audio>
 

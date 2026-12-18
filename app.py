@@ -12,7 +12,7 @@ from datetime import datetime
 app = Flask(
     __name__,
     template_folder='templatesfull',
-    static_folder='staticdesign',
+    static_folder='static',
     static_url_path='/static'
 )
 app.config['SECRET_KEY'] = 'dev-secret-key-change-in-production'

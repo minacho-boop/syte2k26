@@ -4,6 +4,13 @@
 
 {% block content %}
     <h1>{{ game.title }}</h1>
+       
+    {% if game.image_file %}
+        <p>
+            <img src="{{ url_for('static', filename='uploads/' + game.image_file) }}"
+                 alt="{{ game.title }}" style="max-width: 300px;">
+        </p>
+    {% endif %}
     
     <div style="background: #fff; padding: 20px; border: 1px solid #ddd; margin-bottom: 20px;">
         <p><strong>Жанры:</strong> 
@@ -47,18 +54,6 @@
             {% endfor %}
         </ul>
 
-       
-
-{% if game.image_file %}
-    <p>
-        <img src="{{ url_for('static', filename='uploads/' + game.image_file) }}"
-             alt="{{ game.title }}" style="max-width: 300px;">
-    </p>
-{% endif %}
-
-{% if game.image_file %}
-    <p><img src="{{ url_for('static', filename='uploads/' + game.image_file) }}" alt="{{ game.title }}" style="max-width: 300px;"></p>
-{% endif %}
 
         <!-- Блок с кнопками действий -->
         <hr style="margin: 20px 0;">

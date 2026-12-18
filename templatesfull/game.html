@@ -105,4 +105,18 @@
             {% endfor %}
         </ul>
     {% endif %}
+
+    <audio id="global-audio"></audio>
+    <script>
+    function playSound(filePath) {
+        var audio = document.getElementById('global-audio');
+        if (filePath) {
+            audio.src = filePath;
+            audio.currentTime = 0;
+            audio.play().catch(function(error) {
+                console.log("Браузер заблокировал звук: ", error);
+            });
+        }
+    }
+    </script>
 {% endblock %}

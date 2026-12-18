@@ -243,7 +243,7 @@ def add_game():
                 else:
                     new_author = Author(name=a_name, is_approved=True)
                     db.session.add(new_author)
-                    new_game.authors.append(new_author)\
+                    new_game.authors.append(new_author)
 
                     # 4. Обрабатываем персонажей
         new_chars_str = request.form.get('new_characters', '')

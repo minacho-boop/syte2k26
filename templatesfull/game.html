@@ -33,19 +33,21 @@
                     <img
                         src="{{ url_for('static', filename='uploads/' + ch.image_file) }}"
                         alt="{{ ch.name }}"
-                width="100"
-                style="border-radius: 10px; vertical-align: middle; margin-right: 15px;"
-                {% if ch.audio_file %}
-                onclick="playSound('{{ url_for('static', filename='audio/' + ch.audio_file) }}')"
-                {% endif %}
-            >
-            {% endif %}
-            <strong>{{ ch.name }}</strong> — {{ ch.description }}
-        </li>
-    {% else %}
-        <li>Персонажи пока не добавлены.</li>
-    {% endfor %}
-</ul>
+                        width="100"
+                        style="border-radius: 10px; vertical-align: middle; margin-right: 15px; cursor: pointer;"
+                        {% if ch.audio_file %}
+                        onclick="playSound('{{ url_for('static', filename='audio/' + ch.audio_file) }}')"
+                        {% endif %}
+                    >
+                    {% endif %}
+                    <strong>{{ ch.name }}</strong> — {{ ch.description }}
+                </li>
+            {% else %}
+                <li>Персонажи пока не добавлены.</li>
+            {% endfor %}
+        </ul>
+
+       
 
 {% if game.image_file %}
     <p>
@@ -115,15 +117,15 @@
 
     <audio id="global-audio"></audio>
     <script>
-    function playSound(filePath) {
-        var audio = document.getElementById('global-audio');
-        if (filePath) {
-            audio.src = filePath;
-            audio.currentTime = 0;
-            audio.play().catch(function(error) {
-                console.log("Браузер заблокировал звук: ", error);
-            });
+        function playSound(filePath) {
+            var audio = document.getElementById('global-audio');
+            if (filePath) {
+                audio.src = filePath;
+                audio.currentTime = 0;
+                audio.play().catch(function(error) {
+                    console.log("Звук заблокирован: ", error);
+                });
+            }
         }
-    }
     </script>
 {% endblock %}

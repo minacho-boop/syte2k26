@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Добавить игру</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: auto; padding: 20px; }
+        input[type="text"], textarea, select { width: 100%; padding: 8px; margin: 5px 0 15px 0; }
+        .checkbox-group { margin-bottom: 15px; }
+        button { padding: 10px 20px; background: #28a745; color: white; border: none; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Добавить новую игру</h1>
+    <form method="post">
+        <label>Название:</label>
+        <input type="text" name="title" required>
+
+        <label>Описание:</label>
+        <textarea name="description" rows="4" required></textarea>
+
+        <label>Статус:</label>
+        <select name="status">
+            <option value="completed">Завершена</option>
+            <option value="in_development">В разработке</option>
+        </select>
+
+        <label>Персонажи (по одному в строке: Имя | Описание | картинка | аудио):</label>
+        <textarea name="new_characters" rows="4" placeholder="Феникс Райт | Адвокат-ветеран... | phoenix.gif | phoenix_voice.mp3"></textarea>
+
+        <label>Ссылка на скачивание:</label>
+        <input type="text" name="download_url">
+
+        <!-- ВОТ ЭТО ДОБАВИЛИ -->
+        <label>Ссылка на донат:</label>
+        <input type="text" name="donate_url">
+
+        <label>Имя файла обложки (из static/uploads):</label>
+        <input type="text" name="image_file">
+        
+        <label>Интересные факты:</label>
+        <textarea name="interesting_facts" rows="3"></textarea>
+
+        <label>Жанры (можно выбрать несколько):</label>
+        <div class="checkbox-group">
+            {% for genre in all_genres %}
+                <label>
+                    <input type="checkbox" name="genres" value="{{ genre.id }}"> {{ genre.name }}
+                </label><br>
+            {% endfor %}
+        </div>
+
+        <label>Добавить новые жанры (через запятую):</label>
+        <input type="text" name="new_genres" placeholder="Например: Инди, Гонки, Спорт">
+
+        <label>Авторы (можно выбрать несколько):</label>
+        <div class="checkbox-group">
+            {% for author in all_authors %}
+                <label>
+                    <input type="checkbox" name="authors" value="{{ author.id }}"> {{ author.name }}
+                </label><br>
+            {% endfor %}
+        </div>
+
+        <label>Добавить новых авторов (через запятую):</label>
+        <input type="text" name="new_authors" placeholder="Например: Valve, CD Projekt">
+        
+        <button type="submit">Сохранить</button>
+    </form>
+    <br>
+    <a href="{{ url_for('index') }}">На главную</a>
+</body>
+</html>

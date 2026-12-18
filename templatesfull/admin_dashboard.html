@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head><title>Панель модерации</title></head>
+<body>
+    <h1>Панель Администратора</h1>
+    <p><a href="{{ url_for('index') }}">← На главную</a></p>
+
+    <div style="margin-bottom: 20px; padding: 10px; background: #f4f4f4; border-radius: 5px;">
+        <h3>Быстрые действия:</h3>
+        <ul>
+            <li><a href="{{ url_for('add_game') }}">➕ Добавить новую игру</a></li>
+            <li><a href="{{ url_for('add_genre') }}">➕ Добавить новый жанр</a></li>
+            <li><a href="{{ url_for('add_author') }}">➕ Добавить нового автора</a></li>
+        </ul>
+    </div>
+
+    <h2>Игры, ожидающие проверки:</h2>
+    {% if pending_games %}
+        <ul>
+        {% for game in pending_games %}
+            <li>
+                <strong>{{ game.title }}</strong> — {{ game.description[:50] }}...
+                <a href="{{ url_for('approve_game', game_id=game.id) }}" style="color: green; font-weight: bold;">[Одобрить]</a>
+            </li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>Нет новых игр для проверки. Все чисто!</p>
+    {% endif %}
+
+        <h2>Жанры, ожидающие проверки:</h2>
+    {% if pending_genres %}
+        <ul>
+        {% for genre in pending_genres %}
+            <li>{{ genre.name }} — <a href="{{ url_for('approve_genre', genre_id=genre.id) }}" style="color: green;">[Одобрить]</a></li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>Нет новых жанров.</p>
+    {% endif %}
+
+    <h2>Авторы, ожидающие проверки:</h2>
+    {% if pending_authors %}
+        <ul>
+        {% for author in pending_authors %}
+            <li>{{ author.name }} — <a href="{{ url_for('approve_author', author_id=author.id) }}" style="color: green;">[Одобрить]</a></li>
+        {% endfor %}
+        </ul>
+    {% else %}
+        <p>Нет новых авторов.</p>
+    {% endif %}
+</body>
+</html>

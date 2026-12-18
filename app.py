@@ -250,7 +250,6 @@ def edit_game(game_id):
         game.image_file = request.form.get('image_file', '')
         game.interesting_facts = request.form.get('interesting_facts', '')
 
-        
         # Модерация: если правит редактор, игра снова скрывается до проверки
         if current_user.role == 'editor':
             game.is_approved = False
@@ -259,15 +258,72 @@ def edit_game(game_id):
             flash('Изменения сохранены.')
             
         # Очищаем старые связи и добавляем новые
-        game.genres.clear() # Удаляем все старые жанры этой игры
+        game.genres.clear()
         for genre_id in request.form.getlist('genres'):
             genre = Genre.query.get(int(genre_id))
-            if genre: game.genres.append(genre)
+            if genre:
+                game.genres.append(genre)
             
-        game.authors.clear() # Удаляем старых авторов
+        game.authors.clear()
         for author_id in request.form.getlist('authors'):
             author = Author.query.get(int(author_id))
-            if author: game.authors.append(author)
+            if author:
+                game.authors.append(author)
+
+        # ---------- ВСТАВКА: ОБРАБОТКА ПЕРСОНАЖЕЙ ----------
+        # 1. Удаление отмеченных персонажей
+        deleted_char_ids = set()
+        for cid in request.form.getlist('delete_char'):
+            deleted_char_ids.add(int(cid))
+            char = Character.query.get(int(cid))
+            if char and char.game_id == game.id:
+                db.session.delete(char)
+
+        # 2. Обновление существующих персонажей
+        char_ids = request.form.getlist('char_id')
+        char_names = request.form.getlist('char_name')
+        char_descriptions = request.form.getlist('char_description')
+        char_images = request.form.getlist('char_image')
+        char_audios = request.form.getlist('char_audio')
+
+        for i in range(len(char_ids)):
+            cid = int(char_ids[i])
+            if cid in deleted_char_ids:
+                continue
+
+            char = Character.query.get(cid)
+            if not char or char.game_id != game.id:
+                continue
+
+            char.name = char_names[i].strip() if i < len(char_names) else char.name
+            char.description = char_descriptions[i].strip() if i < len(char_descriptions) else ''
+            image_val = char_images[i].strip() if i < len(char_images) else ''
+            char.image_file = image_val if image_val else 'default.png'
+            char.audio_file = char_audios[i].strip() if i < len(char_audios) else ''
+
+        # 3. Добавление новых персонажей через текстовое поле
+        new_chars_str = request.form.get('new_characters', '')
+        if new_chars_str:
+            for line in new_chars_str.splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                parts = [p.strip() for p in line.split('|')]
+                name = parts[0]
+                if not name:
+                    continue
+
+                description = parts[1] if len(parts) > 1 else ''
+                image_file = parts[2] if len(parts) > 2 and parts[2] else 'default.png'
+                audio_file = parts[3] if len(parts) > 3 else ''
+
+                game.characters.append(Character(
+                    name=name,
+                    description=description,
+                    image_file=image_file,
+                    audio_file=audio_file
+                ))
+        # ---------- КОНЕЦ ВСТАВКИ ----------
             
         db.session.commit()
         return redirect(url_for('game_detail', game_id=game.id))

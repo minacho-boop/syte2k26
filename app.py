@@ -200,7 +200,28 @@ def add_game():
                 else:
                     new_author = Author(name=a_name, is_approved=True)
                     db.session.add(new_author)
-                    new_game.authors.append(new_author)
+                    new_game.authors.append(new_author)\
+
+                    # 4. Обрабатываем персонажей
+        new_chars_str = request.form.get('new_characters', '')
+        if new_chars_str:
+            for line in new_chars_str.splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                parts = [p.strip() for p in line.split('|')]
+                name = parts[0]
+                if not name:
+                    continue
+                description = parts[1] if len(parts) > 1 else ''
+                image_file = parts[2] if len(parts) > 2 and parts[2] else 'default.png'
+                audio_file = parts[3] if len(parts) > 3 else ''
+                new_game.characters.append(Character(
+                    name=name,
+                    description=description,
+                    image_file=image_file,
+                    audio_file=audio_file
+                ))
 
         db.session.add(new_game)
         db.session.commit()

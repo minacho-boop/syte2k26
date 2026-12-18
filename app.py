@@ -7,6 +7,7 @@ from collections import defaultdict
 import random
 from flask import Flask, render_template, request, redirect, url_for, flash, abort, session
 from flask_migrate import Migrate
+from datetime import datetime
 
 app = Flask(
     __name__,
@@ -96,6 +97,16 @@ class AnswerOption(db.Model):
     character_id = db.Column(db.Integer, db.ForeignKey('character.id'), nullable=False)
     character = db.relationship('Character')
 
+class Comment(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    text = db.Column(db.Text, nullable=False)
+    game_id = db.Column(db.Integer, db.ForeignKey('game.id'), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+    user = db.relationship('User', backref='comments')
+    game = db.relationship('Game', backref=db.backref('comments', cascade='all, delete-orphan'))
+
 # ---------- Загрузка пользователя для Flask-Login ----------
 @login_manager.user_loader
 def load_user(user_id):
@@ -134,7 +145,6 @@ def index():
 @app.route('/game/<int:game_id>')
 def game_detail(game_id):
     game = Game.query.get_or_404(game_id)
-    # «Вам может понравиться»: игры с общими жанрами, кроме текущей
     similar = []
     if game.genres:
         genre_ids = [g.id for g in game.genres]
@@ -142,7 +152,35 @@ def game_detail(game_id):
             Game.id != game.id,
             Game.genres.any(Genre.id.in_(genre_ids))
         ).limit(4).all()
-    return render_template('game.html', game=game, similar=similar)
+
+    comments = Comment.query.filter_by(game_id=game.id).order_by(Comment.created_at.desc()).all()
+    return render_template('game.html', game=game, similar=similar, comments=comments)
+
+@app.route('/game/<int:game_id>/comment', methods=['POST'])
+@login_required
+def add_comment(game_id):
+    game = Game.query.get_or_404(game_id)
+    text = request.form.get('text', '').strip()
+    if not text:
+        flash('Комментарий не может быть пустым.')
+    else:
+        comment = Comment(text=text, game_id=game.id, user_id=current_user.id)
+        db.session.add(comment)
+        db.session.commit()
+        flash('Комментарий добавлен.')
+    return redirect(url_for('game_detail', game_id=game.id))
+
+@app.route('/comment/<int:comment_id>/delete', methods=['POST'])
+@login_required
+def delete_comment(comment_id):
+    comment = Comment.query.get_or_404(comment_id)
+    if current_user.id == comment.user_id or current_user.role == 'admin':
+        game_id = comment.game_id
+        db.session.delete(comment)
+        db.session.commit()
+        flash('Комментарий удалён.')
+        return redirect(url_for('game_detail', game_id=game_id))
+    abort(403)
 
 @app.route('/admin/add_game', methods=['GET', 'POST'])
 @login_required

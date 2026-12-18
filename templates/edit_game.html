@@ -16,6 +16,38 @@
             <option value="in_development" {% if game.status == 'in_development' %}selected{% endif %}>В разработке</option>
         </select><br><br>
 
+        <hr>
+        <h3>Персонажи</h3>
+
+        {% if game.characters %}
+            {% for char in game.characters %}
+            <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
+                <input type="hidden" name="char_id" value="{{ char.id }}">
+
+                <label>Имя:</label>
+                <input type="text" name="char_name" value="{{ char.name }}" required>
+
+                <label>Описание:</label>
+                <textarea name="char_description" rows="2">{{ char.description or '' }}</textarea>
+
+                <label>Картинка (из static/uploads):</label>
+                <input type="text" name="char_image" value="{{ char.image_file or '' }}">
+
+                <label>Аудио (из static/audio):</label>
+                <input type="text" name="char_audio" value="{{ char.audio_file or '' }}">
+
+                <label>
+                    <input type="checkbox" name="delete_char" value="{{ char.id }}"> Удалить персонажа
+                </label>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>Персонажей пока нет.</p>
+        {% endif %}
+
+        <label>Добавить новых персонажей (по одному в строке: Имя | Описание | картинка | аудио):</label>
+        <textarea name="new_characters" rows="3" placeholder="Майлз Эджворт | Прокурор... | edgeworth.gif | edgeworth_voice.mp3"></textarea>
+
         <label>Жанры:</label><br>
         {% for genre in all_genres %}
             <label>

@@ -1,20 +1,66 @@
 <!DOCTYPE html>
 <html>
-<head><title>Редактировать {{ game.title }}</title></head>
+<head>
+    <title>Редактировать {{ game.title }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f4f4f9;
+            color: #333;
+        }
+        form {
+            max-width: 800px;
+            background: #fff;
+            padding: 20px;
+            border: 1px solid #ddd;
+        }
+        label {
+            display: block;
+            margin-top: 12px;
+            margin-bottom: 4px;
+            font-weight: bold;
+        }
+        input[type="text"],
+        textarea,
+        select {
+            display: block;
+            width: 100%;
+            max-width: 600px;
+            padding: 6px;
+            margin-bottom: 12px;
+            box-sizing: border-box;
+        }
+        input[type="checkbox"] {
+            display: inline;
+            width: auto;
+            margin-right: 5px;
+        }
+        button[type="submit"] {
+            display: block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+        hr {
+            margin: 20px 0;
+        }
+    </style>
+</head>
 <body>
     <h1>Редактировать: {{ game.title }}</h1>
     <form method="post">
-        <label>Название:</label><br>
-        <input type="text" name="title" value="{{ game.title }}" required><br><br>
+        <label>Название:</label>
+        <input type="text" name="title" value="{{ game.title }}" required>
 
-        <label>Описание:</label><br>
-        <textarea name="description" rows="4" required>{{ game.description }}</textarea><br><br>
+        <label>Описание:</label>
+        <textarea name="description" rows="4" required>{{ game.description }}</textarea>
 
-        <label>Статус:</label><br>
+        <label>Статус:</label>
         <select name="status">
             <option value="completed" {% if game.status == 'completed' %}selected{% endif %}>Завершена</option>
             <option value="in_development" {% if game.status == 'in_development' %}selected{% endif %}>В разработке</option>
-        </select><br><br>
+        </select>
 
         <hr>
         <h3>Персонажи</h3>
@@ -48,24 +94,21 @@
         <label>Добавить новых персонажей (по одному в строке: Имя | Описание | картинка | аудио):</label>
         <textarea name="new_characters" rows="3" placeholder="Майлз Эджворт | Прокурор... | edgeworth.gif | edgeworth_voice.mp3"></textarea>
 
-        <label>Жанры:</label><br>
+        <label>Жанры:</label>
         {% for genre in all_genres %}
             <label>
-                <!-- Если жанр уже есть у игры, ставим галочку -->
                 <input type="checkbox" name="genres" value="{{ genre.id }}" 
                 {% if genre in game.genres %}checked{% endif %}> {{ genre.name }}
-            </label><br>
+            </label>
         {% endfor %}
-        <br>
-        
-        <label>Авторы:</label><br>
+
+        <label>Авторы:</label>
         {% for author in all_authors %}
             <label>
                 <input type="checkbox" name="authors" value="{{ author.id }}" 
                 {% if author in game.authors %}checked{% endif %}> {{ author.name }}
-            </label><br>
+            </label>
         {% endfor %}
-        <br>
 
         <hr>
         <h3>Вопросы теста</h3>
@@ -125,7 +168,6 @@
         <input type="text" name="image_file" value="{{ game.image_file or '' }}">
         
         <label>Интересные факты:</label>
-
         <textarea name="interesting_facts" rows="3">{{ game.interesting_facts or '' }}</textarea>
 
         <button type="submit">Сохранить изменения</button>

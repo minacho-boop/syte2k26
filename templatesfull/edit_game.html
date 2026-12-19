@@ -67,6 +67,54 @@
         {% endfor %}
         <br>
 
+        <hr>
+        <h3>Вопросы теста</h3>
+
+        {% if game.questions %}
+            {% for q in game.questions %}
+            <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
+                <input type="hidden" name="question_id" value="{{ q.id }}">
+
+                <label>Текст вопроса:</label>
+                <input type="text" name="question_text" value="{{ q.text }}" required>
+
+                <label>Картинка вопроса (из static/uploads):</label>
+                <input type="text" name="question_image" value="{{ q.image_file or '' }}">
+
+                <label>
+                    <input type="checkbox" name="delete_question" value="{{ q.id }}"> Удалить вопрос
+                </label>
+
+                {% for opt in q.options %}
+                <div style="margin-left: 20px; border-left: 3px solid #999; padding-left: 10px; margin-top: 8px;">
+                    <input type="hidden" name="option_id" value="{{ opt.id }}">
+
+                    <label>Текст варианта:</label>
+                    <input type="text" name="option_text" value="{{ opt.text }}" required>
+
+                    <label>Персонаж:</label>
+                    <select name="option_character_id">
+                        {% for char in game.characters %}
+                            <option value="{{ char.id }}" {% if char.id == opt.character_id %}selected{% endif %}>{{ char.name }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <label>
+                        <input type="checkbox" name="delete_option" value="{{ opt.id }}"> Удалить вариант
+                    </label>
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>Вопросов пока нет.</p>
+        {% endif %}
+
+        <label>Добавить новые вопросы (вопрос: Текст | картинка; варианты с "-": Текст | Имя персонажа):</label>
+        <textarea name="new_questions" rows="6" placeholder="Как вы решаете проблемы? | question1.gif
+- Мыслю логически | Майлз Эджворт
+- Ищу обходные пути | Феникс Райт"></textarea>
+
         <label>Ссылка на скачивание:</label>
         <input type="text" name="download_url" value="{{ game.download_url or '' }}">
 

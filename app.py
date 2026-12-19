@@ -123,6 +123,40 @@ def role_required(*roles):
         return wrapper
     return decorator
 
+def parse_new_questions(raw_text, characters):
+    if not raw_text or not raw_text.strip():
+        return []
+
+    char_by_name = {c.name.strip().lower(): c for c in characters}
+    questions = []
+    current_q = None
+
+    for line in raw_text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+
+        if line.startswith('-'):
+            if not current_q:
+                continue
+            parts = [p.strip() for p in line[1:].strip().split('|')]
+            opt_text = parts[0] if parts else ''
+            char_name = parts[1] if len(parts) > 1 else ''
+            char_obj = char_by_name.get(char_name.lower())
+
+            if opt_text and char_obj:
+                current_q.options.append(AnswerOption(text=opt_text, character=char_obj))
+        else:
+            parts = [p.strip() for p in line.split('|')]
+            q_text = parts[0] if parts else ''
+            q_image = parts[1] if len(parts) > 1 and parts[1] else None
+
+            if q_text:
+                current_q = Question(text=q_text, image_file=q_image)
+                questions.append(current_q)
+
+    return questions
+
 # ---------- Создание таблиц и тестовых данных (при первом запуске) ----------
 with app.app_context():
     db.create_all()
@@ -266,6 +300,12 @@ def add_game():
                     audio_file=audio_file
                 ))
 
+                # 5. Обрабатываем вопросы теста
+        new_questions_str = request.form.get('new_questions', '')
+        if new_questions_str:
+            for q in parse_new_questions(new_questions_str, new_game.characters):
+                new_game.questions.append(q)
+
         db.session.add(new_game)
         db.session.commit()
         
@@ -320,6 +360,9 @@ def edit_game(game_id):
             deleted_char_ids.add(int(cid))
             char = Character.query.get(int(cid))
             if char and char.game_id == game.id:
+                # Сначала удаляем варианты, ссылающиеся на этого персонажа
+                for opt in AnswerOption.query.filter_by(character_id=char.id).all():
+                    db.session.delete(opt)
                 db.session.delete(char)
 
         # 2. Обновление существующих персонажей
@@ -366,6 +409,63 @@ def edit_game(game_id):
                     image_file=image_file,
                     audio_file=audio_file
                 ))
+
+                # Удаление отмеченных вопросов и вариантов
+        deleted_q_ids = set(int(x) for x in request.form.getlist('delete_question'))
+        for qid in deleted_q_ids:
+            q = Question.query.get(qid)
+            if q and q.game_id == game.id:
+                db.session.delete(q)
+
+        deleted_opt_ids = set(int(x) for x in request.form.getlist('delete_option'))
+        for oid in deleted_opt_ids:
+            opt = AnswerOption.query.get(oid)
+            if opt:
+                db.session.delete(opt)
+
+        # Обновление существующих вопросов
+        q_ids = request.form.getlist('question_id')
+        q_texts = request.form.getlist('question_text')
+        q_images = request.form.getlist('question_image')
+
+        for i in range(len(q_ids)):
+            qid = int(q_ids[i])
+            if qid in deleted_q_ids:
+                continue
+            q = Question.query.get(qid)
+            if not q or q.game_id != game.id:
+                continue
+            q.text = q_texts[i].strip() if i < len(q_texts) else q.text
+            q.image_file = q_images[i].strip() if i < len(q_images) else ''
+
+        # Обновление существующих вариантов
+        opt_ids = request.form.getlist('option_id')
+        opt_texts = request.form.getlist('option_text')
+        opt_chars = request.form.getlist('option_character_id')
+
+        for i in range(len(opt_ids)):
+            oid = int(opt_ids[i])
+            if oid in deleted_opt_ids:
+                continue
+            opt = AnswerOption.query.get(oid)
+            if not opt:
+                continue
+
+            opt.text = opt_texts[i].strip() if i < len(opt_texts) else opt.text
+
+            if i < len(opt_chars) and opt_chars[i]:
+                cid = int(opt_chars[i])
+                char = Character.query.get(cid)
+                if char and char.game_id == game.id and cid not in deleted_char_ids:
+                    opt.character_id = cid
+
+        # Добавление новых вопросов (используем уже обновлённый список персонажей игры)
+        new_questions_str = request.form.get('new_questions', '')
+        if new_questions_str:
+            # db.session.flush() нужен, чтобы новые персонажи из этой же формы уже были в game.characters
+            db.session.flush()
+            for q in parse_new_questions(new_questions_str, game.characters):
+                game.questions.append(q)
         # ---------- КОНЕЦ ВСТАВКИ ----------
             
         db.session.commit()

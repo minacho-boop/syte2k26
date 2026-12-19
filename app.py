@@ -16,7 +16,7 @@ app = Flask(
     static_url_path='/static'
 )
 app.config['SECRET_KEY'] = 'dev-secret-key-change-in-production'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///games.db'  # для PostgreSQL: 'postgresql://...'
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///games.db'  
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
 migrate = Migrate(app, db)
@@ -24,7 +24,7 @@ migrate = Migrate(app, db)
 login_manager = LoginManager(app)
 login_manager.login_view = 'login'
 
-# ---------- Ассоциативные таблицы (many-to-many) ----------
+
 game_genre = db.Table('game_genre',
     db.Column('game_id', db.Integer, db.ForeignKey('game.id'), primary_key=True),
     db.Column('genre_id', db.Integer, db.ForeignKey('genre.id'), primary_key=True)
@@ -35,13 +35,13 @@ game_author = db.Table('game_author',
     db.Column('author_id', db.Integer, db.ForeignKey('author.id'), primary_key=True)
 )
 
-# ---------- Модели ----------
+
 class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
     password_hash = db.Column(db.String(200), nullable=False)
-    role = db.Column(db.String(20), default='reader')  # admin, editor, reader
+    role = db.Column(db.String(20), default='reader')  
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -107,12 +107,10 @@ class Comment(db.Model):
     user = db.relationship('User', backref='comments')
     game = db.relationship('Game', backref=db.backref('comments', cascade='all, delete-orphan'))
 
-# ---------- Загрузка пользователя для Flask-Login ----------
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
 
-# ---------- Декоратор для проверки ролей ----------
 def role_required(*roles):
     def decorator(f):
         @wraps(f)
@@ -157,21 +155,17 @@ def parse_new_questions(raw_text, characters):
 
     return questions
 
-# ---------- Создание таблиц и тестовых данных (при первом запуске) ----------
+]
 with app.app_context():
     db.create_all()
-    # Раскомментируйте, если нужно заполнить демо-данными:
-    # from seed import seed_data
-    # seed_data()
 
-# ---------- Маршруты ----------
 @app.route('/')
 def index():
     if current_user.is_authenticated and current_user.role == 'admin':
-        # Админ видит все игры (и одобренные, и нет)
+
         games = Game.query.all()
     else:
-        # Читатели и редакторы видят только одобренные игры
+
         games = Game.query.filter_by(is_approved=True).all()
         
     return render_template('index.html', games=games)
@@ -229,14 +223,13 @@ def add_game():
         image_file = request.form.get('image_file', '')
         interesting_facts = request.form.get('interesting_facts', '')
         
-        
-        # Если добавляет админ — игра публикуется сразу. Если редактор — уходит на модерацию.
+ 
         is_approved = True if current_user.role == 'admin' else False
         
         new_game = Game(title=title, description=description, status=status, 
                         download_url=download_url, donate_url=donate_url, image_file=image_file, interesting_facts=interesting_facts, is_approved=is_approved)
         
-        # 1. Сначала обрабатываем галочки (существующие жанры/авторы)
+
         selected_genres = request.form.getlist('genres')
         for genre_id in selected_genres:
             genre = Genre.query.get(int(genre_id))
@@ -249,24 +242,23 @@ def add_game():
             if author:
                 new_game.authors.append(author)
 
-        # 2. Теперь обрабатываем НОВЫЕ жанры из текстового поля
         new_genres_str = request.form.get('new_genres', '')
         if new_genres_str:
-            # Разбиваем строку по запятым и убираем лишние пробелы
+
             genre_names = [g.strip() for g in new_genres_str.split(',') if g.strip()]
             for g_name in genre_names:
-                # Проверяем, есть ли уже такой жанр в базе
+
                 existing_genre = Genre.query.filter_by(name=g_name).first()
                 if existing_genre:
-                    # Если есть — просто привязываем к игре
+
                     new_game.genres.append(existing_genre)
                 else:
-                    # Если нет — создаем новый (сразу одобренный, т.к. это делает админ)
+
                     new_genre = Genre(name=g_name, is_approved=True)
                     db.session.add(new_genre)
                     new_game.genres.append(new_genre)
 
-        # 3. Теперь обрабатываем НОВЫХ авторов
+
         new_authors_str = request.form.get('new_authors', '')
         if new_authors_str:
             author_names = [a.strip() for a in new_authors_str.split(',') if a.strip()]
@@ -279,7 +271,6 @@ def add_game():
                     db.session.add(new_author)
                     new_game.authors.append(new_author)
 
-                    # 4. Обрабатываем персонажей
         new_chars_str = request.form.get('new_characters', '')
         if new_chars_str:
             for line in new_chars_str.splitlines():
@@ -299,8 +290,7 @@ def add_game():
                     image_file=image_file,
                     audio_file=audio_file
                 ))
-
-                # 5. Обрабатываем вопросы теста
+]
         new_questions_str = request.form.get('new_questions', '')
         if new_questions_str:
             for q in parse_new_questions(new_questions_str, new_game.characters):
@@ -311,8 +301,7 @@ def add_game():
         
         flash('Игра успешно добавлена!')
         return redirect(url_for('index'))
-        
-    # Если мы просто открываем страницу (GET), передаем в HTML списки жанров и авторов
+
     all_genres = Genre.query.all()
     all_authors = Author.query.all()
     return render_template('add_game.html', all_genres=all_genres, all_authors=all_authors)
@@ -324,7 +313,6 @@ def edit_game(game_id):
     game = Game.query.get_or_404(game_id)
     
     if request.method == 'POST':
-        # Обновляем текстовые поля
         game.title = request.form['title']
         game.description = request.form['description']
         game.status = request.form['status']
@@ -333,14 +321,12 @@ def edit_game(game_id):
         game.image_file = request.form.get('image_file', '')
         game.interesting_facts = request.form.get('interesting_facts', '')
 
-        # Модерация: если правит редактор, игра снова скрывается до проверки
         if current_user.role == 'editor':
             game.is_approved = False
             flash('Изменения отправлены на модерацию.')
         else:
             flash('Изменения сохранены.')
-            
-        # Очищаем старые связи и добавляем новые
+
         game.genres.clear()
         for genre_id in request.form.getlist('genres'):
             genre = Genre.query.get(int(genre_id))
@@ -353,19 +339,16 @@ def edit_game(game_id):
             if author:
                 game.authors.append(author)
 
-        # ---------- ВСТАВКА: ОБРАБОТКА ПЕРСОНАЖЕЙ ----------
-        # 1. Удаление отмеченных персонажей
         deleted_char_ids = set()
         for cid in request.form.getlist('delete_char'):
             deleted_char_ids.add(int(cid))
             char = Character.query.get(int(cid))
             if char and char.game_id == game.id:
-                # Сначала удаляем варианты, ссылающиеся на этого персонажа
                 for opt in AnswerOption.query.filter_by(character_id=char.id).all():
                     db.session.delete(opt)
                 db.session.delete(char)
 
-        # 2. Обновление существующих персонажей
+
         char_ids = request.form.getlist('char_id')
         char_names = request.form.getlist('char_name')
         char_descriptions = request.form.getlist('char_description')
@@ -387,7 +370,6 @@ def edit_game(game_id):
             char.image_file = image_val if image_val else 'default.png'
             char.audio_file = char_audios[i].strip() if i < len(char_audios) else ''
 
-        # 3. Добавление новых персонажей через текстовое поле
         new_chars_str = request.form.get('new_characters', '')
         if new_chars_str:
             for line in new_chars_str.splitlines():
@@ -410,7 +392,6 @@ def edit_game(game_id):
                     audio_file=audio_file
                 ))
 
-                # Удаление отмеченных вопросов и вариантов
         deleted_q_ids = set(int(x) for x in request.form.getlist('delete_question'))
         for qid in deleted_q_ids:
             q = Question.query.get(qid)
@@ -423,7 +404,6 @@ def edit_game(game_id):
             if opt:
                 db.session.delete(opt)
 
-        # Обновление существующих вопросов
         q_ids = request.form.getlist('question_id')
         q_texts = request.form.getlist('question_text')
         q_images = request.form.getlist('question_image')
@@ -438,7 +418,6 @@ def edit_game(game_id):
             q.text = q_texts[i].strip() if i < len(q_texts) else q.text
             q.image_file = q_images[i].strip() if i < len(q_images) else ''
 
-        # Обновление существующих вариантов
         opt_ids = request.form.getlist('option_id')
         opt_texts = request.form.getlist('option_text')
         opt_chars = request.form.getlist('option_character_id')
@@ -459,10 +438,8 @@ def edit_game(game_id):
                 if char and char.game_id == game.id and cid not in deleted_char_ids:
                     opt.character_id = cid
 
-        # Добавление новых вопросов (используем уже обновлённый список персонажей игры)
         new_questions_str = request.form.get('new_questions', '')
         if new_questions_str:
-            # db.session.flush() нужен, чтобы новые персонажи из этой же формы уже были в game.characters
             db.session.flush()
             for q in parse_new_questions(new_questions_str, game.characters):
                 game.questions.append(q)
